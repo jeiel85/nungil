@@ -205,8 +205,10 @@ private fun Play(sledding: Sledding, sound: Sound, soundOn: Boolean, setSound: (
             })
         }
         Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("${lane.number}번째 눈길", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = hour.ink)
-            Text(if (version >= 0) "${sledding.count}번 밀기 · ${hour.name.substringBefore(' ')}" else "", Modifier.weight(1f).padding(start = 10.dp), color = hour.ink, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text("${lane.number}번째 눈길", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = hour.ink, maxLines = 1, softWrap = false)
+                Text(if (version >= 0) "${sledding.count}번 밀기 · ${hour.name.substringBefore(' ')}" else "", Modifier.weight(1f).padding(start = 10.dp), color = hour.ink, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
             Tool(if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff, if (soundOn) "소리 끄기" else "소리 켜기", hour.ink, setSound)
             Tool(Icons.Outlined.GridView, "지나온 눈길 보기", hour.ink, album)
         }
@@ -225,7 +227,7 @@ private fun Play(sledding: Sledding, sound: Sound, soundOn: Boolean, setSound: (
                 }
             }
         }
-        AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
+        AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (wide) 60.dp else 0.dp).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).background(hour.ground.copy(alpha = .9f)).padding(24.dp)) {
                 Text("${sledding.count}번 밀어\n썰매가 나갔어요", color = hour.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
                 Text(if (sledding.count <= lane.par) "가장 짧은 길이었어요. " + WORDS[lane.number % WORDS.size] else "가장 짧게는 ${lane.par}번이에요. " + WORDS[lane.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = hour.ink, fontSize = 16.sp)
