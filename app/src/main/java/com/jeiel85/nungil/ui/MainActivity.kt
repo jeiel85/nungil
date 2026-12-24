@@ -105,8 +105,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("길은 하나씩 비키면 열려요.", "막힌 것 같아도 물러서면 보여요.", "천천히 밀어도 썰매는 기다려요.", "눈 위에 난 자국도 곱네요.", "오늘의 길도 잘 열었어요.")
-
 private class Fly(var at: Offset, val speed: Offset, var life: Float, val size: Float, val beat: Float)
 
 @Composable
@@ -230,7 +228,7 @@ private fun Play(sledding: Sledding, sound: Sound, soundOn: Boolean, setSound: (
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (wide) 60.dp else 0.dp).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.verticalScroll(rememberScrollState()).background(hour.ground.copy(alpha = .9f)).padding(24.dp)) {
                 Text("${sledding.count}번 밀어\n썰매가 나갔어요", color = hour.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(if (sledding.count <= lane.par) "가장 짧은 길이었어요. " + WORDS[lane.number % WORDS.size] else "가장 짧게는 ${lane.par}번이에요. " + WORDS[lane.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = hour.ink, fontSize = 16.sp)
+                Text(if (sledding.count <= lane.par) "가장 짧은 길이었어요." else "가장 짧게는 ${lane.par}번이에요.", Modifier.padding(top = 8.dp, bottom = 20.dp), color = hour.ink, fontSize = 16.sp)
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(hour.ink, hour.ground)) { Text("다음 눈길로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
