@@ -89,7 +89,7 @@ fun Title(lane: Int, ads: Ads, frozen: Boolean = false, start: () -> Unit, map: 
 
 /** The game's name in thick blue letters with a white edge, and snow lying on the upper part of them. */
 @Composable
-private fun Name(high: Dp) {
+internal fun Name(high: Dp) {
     val measurer = rememberTextMeasurer(); val size = with(LocalDensity.current) { (high * .84f).toSp() }
     val words = remember(size) { measurer.measure("눈길", TextStyle(fontSize = size, fontWeight = FontWeight.Black)) }
     Canvas(Modifier.size(with(LocalDensity.current) { words.size.width.toDp() + 24.dp }, high * 1.16f).clearAndSetSemantics { contentDescription = "눈길"; heading() }) {

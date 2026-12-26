@@ -1,7 +1,9 @@
 package com.jeiel85.nungil.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -10,11 +12,16 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jeiel85.nungil.R
 import com.jeiel85.nungil.core.Lane
 import com.jeiel85.nungil.core.Sledding
 import com.jeiel85.nungil.core.Trail
@@ -38,7 +45,7 @@ private fun Shell(first: Screen = Screen.Title, page: String = "", at: Place = P
         override fun finished() {}; override fun between(then: () -> Unit) = then()
     } }
     MaterialTheme(lightColorScheme(primary = PAGE.ink, onPrimary = PAGE.ground, surface = PAGE.ground, onSurface = PAGE.ink)) {
-        App(remember { Trail(trail, at.lane) }, at, sound, remember { Taste(true, true, true) { _, _ -> } }, shop, ads, {}, {}, "0.2.0", first = first, page = page, chosen = chosen, sheet = sheet, frozen = true)
+        App(remember { Trail(trail, at.lane) }, at, sound, remember { Taste(true, true, true) { _, _ -> } }, shop, ads, {}, {}, "0.2.1", first = first, page = page, chosen = chosen, sheet = sheet, frozen = true)
     }
 }
 /** A lane with so many slides of its shortest way made (all of them, if there are fewer). */
@@ -62,3 +69,18 @@ private const val PASSED = "1;3,3,4,4,6,4,0,5,5,5,6,8,7"
 @Preview(widthDp = 411, heightDp = 914) @Composable fun Setting() = Shell(page = "settings", at = Place(14), trail = PASSED)
 @Preview(widthDp = 411, heightDp = 914) @Composable fun SettingSale() = Shell(page = "settings", offer = Offer.Open("₩2,500"))
 @Preview(widthDp = 411, heightDp = 914) @Composable fun Credit() = Shell(page = "credits")
+
+// ---------------------------------------------------------------- the pictures of the store page (tools/store.sh)
+
+private const val PHONE = "spec:width=1080px,height=1920px,dpi=420"
+private const val COVER = "spec:width=1024px,height=500px,dpi=160"
+/** The wide picture at the head of the store page: the title's hill, and the name on the snow. */
+@Preview(device = COVER) @Composable fun StoreCover() = Box(Modifier.fillMaxSize()) {
+    Image(ImageBitmap.imageResource(R.drawable.title), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, -.86f)); Box(Modifier.align(BiasAlignment(-.1f, .8f))) { Name(190.dp) }
+}
+@Preview(device = PHONE) @Composable fun Store1() = Shell()
+@Preview(device = PHONE) @Composable fun Store2() = PlayingMorning()
+@Preview(device = PHONE) @Composable fun Store3() = Shell(Screen.Play, at = played(15, 3))
+@Preview(device = PHONE) @Composable fun Store4() = PlayingNight()
+@Preview(device = PHONE) @Composable fun Store5() = Paths()
+@Preview(device = PHONE) @Composable fun Store6() = Done()

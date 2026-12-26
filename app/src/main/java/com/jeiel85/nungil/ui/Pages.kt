@@ -1,5 +1,7 @@
 package com.jeiel85.nungil.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -24,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -31,10 +34,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.jeiel85.nungil.shop.Offer
 import com.jeiel85.nungil.shop.Shop
 import com.jeiel85.nungil.shop.Why
 
+private const val POLICY = "https://jeiel85.github.io/nungil/privacy.html"
 private val FAINT = Color(0xFF55697C)
 private val RED = Color(0xFFB8352D)
 
@@ -121,12 +126,20 @@ fun Settings(taste: Taste, shop: Shop, stops: List<Stop>, version: String, buy: 
         // (Asked again, Play also finds a purchase that was made on another device.)
         if (offer != Offer.Owned) TextButton({ shop.ask() }, Modifier.padding(top = 4.dp).heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) { Text("구매 복원", fontSize = 15.sp, color = PAGE.ink) }
     }
-    Text("버전 $version", Modifier.padding(top = 18.dp), fontSize = 13.sp, color = FAINT)
+    Policy()
+    Text("버전 $version", Modifier.padding(top = 4.dp), fontSize = 13.sp, color = FAINT)
 
     if (asking) AlertDialog(
         onDismissRequest = { asking = false }, title = { Text("기록을 지울까요?") }, text = { Text("눈길 지도와 눈송이가 모두 지워지고 첫 번째 눈길부터 다시 시작해요.") },
         confirmButton = { TextButton({ asking = false; wipe() }) { Text("지우기", color = RED) } }, dismissButton = { TextButton({ asking = false }) { Text("닫기", color = PAGE.ink) } }, containerColor = PAGE.snow,
     )
+}
+/** The way to the privacy policy, which is a page on the web. Where nothing can open it, its address is written out to be read. */
+@Composable
+private fun Policy() {
+    val context = LocalContext.current; var bare by remember { mutableStateOf(false) }
+    TextButton({ try { context.startActivity(Intent(Intent.ACTION_VIEW, POLICY.toUri())) } catch (_: ActivityNotFoundException) { bare = true } }, Modifier.padding(top = 12.dp).heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) { Text("개인정보처리방침", fontSize = 15.sp, color = PAGE.ink) }
+    if (bare) Text(POLICY, fontSize = 14.sp, color = PAGE.ink)
 }
 @Composable
 private fun Toggle(name: String, note: String?, on: Boolean, set: (Boolean) -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).toggleable(on, role = Role.Switch, onValueChange = set), verticalAlignment = Alignment.CenterVertically) {
