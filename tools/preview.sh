@@ -6,4 +6,4 @@ cd "$(dirname "$0")/.."
 out="${1:?where to put the pictures}"; mkdir -p "$out"
 P=com.jeiel85.nungil.ui.PreviewsKt
 android preview render --output "$(cygpath -w "$out" 2>/dev/null || echo "$out")" \
-  $(for name in ${2:-Menu MenuGoing MenuWide MenuSmall MenuLarge Paths PathCard Playing Paused Done HowTo Setting SettingSale Credit}; do echo "--fqn $P.$name"; done) :app
+  $(for name in ${2:-Menu MenuGoing MenuWide MenuSmall MenuLarge Paths PathCard Playing PlayingMorning PlayingNight PlayingWide Paused Done HowTo Setting SettingSale Credit}; do echo "--fqn $P.$name"; done) :app

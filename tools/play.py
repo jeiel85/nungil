@@ -29,6 +29,14 @@ def steps(): m = re.search(r'name="log">([^<]*)<', save()); return [s for s in (
 def trail(): m = re.search(r'name="trail">([^<]*)<', save()); return m[1] if m else None
 def flag(name): m = re.search(rf'name="{name}" value="(true|false)"', save()); return None if m is None else m[1] == "true"
 def number(): m = re.search(r'name="lane" value="(\d+)"', save()); return int(m[1]) if m else 1
+def turn(way):
+    """Turns the emulator (1: on its side, 0: upright). Now and then it takes no notice: then it is asked again, and that is said."""
+    for k in range(6):
+        sh(f"settings put system accelerometer_rotation 0; settings put system user_rotation {way}; wm user-rotation lock {way} 2>/dev/null || true"); end = time.time() + 8
+        while time.time() < end:
+            m = re.search(r"mCurrentRotation=(?:ROTATION_)?(\d+)", sh("dumpsys window displays")); time.sleep(1)
+            if m and (int(m[1]) in (1, 90)) == (way == 1): return
+        print("the emulator was asked again to turn", flush=True)
 def screen(tries=3):
     xml = sh("uiautomator dump /data/local/tmp/u.xml >/dev/null 2>&1; cat /data/local/tmp/u.xml 2>/dev/null; rm -f /data/local/tmp/u.xml")
     # Another app of the emulator that hangs puts its dialog over the game: it is told to wait, and the screen is read again.
@@ -309,8 +317,8 @@ def the_shell():
         opened(what); check(lambda: (lambda t: t is not None and inside(t, wide, high))(title()), f"{what}: the title's name and its menu are all on the screen, and none of it lies on another part", 25); time.sleep(1); shot("title-" + what.replace(" ", "-"))
         goto("눈길 지도", "screen map -", f"{what}: the map"); check(lambda: named("1번째 눈길, 지금 여기"), f"{what}: it has the first lane"); shot("map-" + what.replace(" ", "-"))
     sh("wm size 720x1280; wm density 320"); time.sleep(2); shape("a small phone", 720, 1280)
-    sh("wm size reset; wm density reset; settings put system accelerometer_rotation 0; settings put system user_rotation 1"); time.sleep(12); shape("on its side", high, W)
-    sh("settings put system user_rotation 0"); time.sleep(3); sh("settings put system font_scale 1.3"); time.sleep(9); shape("large letters", W, high)
+    sh("wm size reset; wm density reset"); time.sleep(3); opened("before it is turned"); turn(1); time.sleep(12); shape("on its side", high, W)
+    turn(0); time.sleep(3); sh("settings put system font_scale 1.3"); time.sleep(9); shape("large letters", W, high)
     sh("settings put system font_scale 1.0"); time.sleep(1)
 
 def the_ads():
