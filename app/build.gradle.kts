@@ -10,8 +10,8 @@ android {
     applicationId = "com.jeiel85.nungil"
     minSdk = 26
     targetSdk = 36
-    versionCode = 1
-    versionName = "0.1.0"
+    versionCode = 2
+    versionName = "0.2.0"
   }
   buildTypes {
     debug { applicationIdSuffix = ".debug" }
@@ -37,6 +37,11 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.material:material-icons-extended")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+  // Ads (Google's mobile ads SDK) and the one purchase that takes them away (Play billing): see shop/.
+  implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
+  implementation("com.android.billingclient:billing-ktx:9.2.1")
+  debugImplementation("androidx.compose.ui:ui-tooling-preview")
+  debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
   testImplementation("org.json:json:20240303")
 }

@@ -1,8 +1,10 @@
 package com.jeiel85.nungil
 
+import com.jeiel85.nungil.core.Breaks
 import com.jeiel85.nungil.core.Lane
 import com.jeiel85.nungil.core.Sledding
 import com.jeiel85.nungil.core.Solver
+import com.jeiel85.nungil.core.Trail
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -112,5 +114,32 @@ class CoreTest {
             var guard = 0
             while (!s.done) { val left = s.left(); assertTrue(left > 0); val (i, to) = s.hint(s.lying())!!; assertTrue(s.slide(i, to)); assertEquals(left - 1, s.left()); assertTrue(guard++ < 60) }
         }
+    }
+
+    @Test fun `the trail keeps the fewest slides of each lane, and help passes a lane without a record`() {
+        val t = Trail(); assertEquals(1, t.reached); assertFalse(t.passed(1))
+        assertFalse("a lane further on is not open", t.note(2, 5, false)); assertEquals(1, t.reached)
+        assertFalse("a first way out beats nothing", t.note(1, 5, false)); assertEquals(2, t.reached); assertEquals(5, t.best(1))
+        assertFalse("more slides are no record", t.note(1, 6, false)); assertEquals(5, t.best(1)); assertTrue(t.note(1, 3, false)); assertEquals(3, t.best(1))
+        assertFalse(t.note(2, 3, true)); assertTrue(t.passed(2)); assertEquals("with help there is no record", 0, t.best(2)); assertEquals("1;3,0", t.log)
+        assertFalse("nor does help take one away", t.note(1, 1, true)); assertEquals(3, t.best(1))
+        val back = Trail(t.log); assertEquals(3, back.reached); assertEquals(3, back.best(1)); t.wipe(); assertEquals(1, t.reached); assertEquals("1;", t.log)
+    }
+
+    @Test fun `lanes before the one the player was at are passed, and a broken trail is not used`() {
+        val t = Trail("", 7); assertEquals(7, t.reached); assertTrue(t.passed(6)); assertEquals(0, t.best(6))
+        assertEquals("the longer of the two counts", 4, Trail("1;3,4,5", 2).reached); assertEquals(5, Trail("1;3,4,5", 2).best(3))
+        for (bad in listOf("1;3,x", "2;3,4", "1;-1", "3,4")) assertEquals(bad, 1, Trail(bad).reached)
+    }
+
+    @Test fun `three snowflakes for the shortest way, fewer for longer ones, none with help`() {
+        assertEquals(listOf(3, 2, 2, 1), listOf(8, 9, 10, 11).map { Trail.flakes(it, 8, false) }); assertEquals(0, Trail.flakes(8, 8, true)); assertEquals(0, Trail.flakes(0, 8, false))
+        assertEquals(listOf(3, 2, 1), listOf(20, 25, 26).map { Trail.flakes(it, 20, false) })
+        val t = Trail(); t.note(1, 3, false); assertEquals(3, t.flakes(1, 3)); assertEquals(0, t.flakes(2, 3))
+    }
+
+    @Test fun `a full-screen ad comes only after some lanes, and not again for a while`() {
+        val b = Breaks(first = 3, apart = 180); repeat(2) { b.finished() }; assertFalse(b.due(100)); b.finished(); assertTrue(b.due(100)); b.shown(100)
+        b.finished(); assertFalse(b.due(279)); assertTrue(b.due(280)); assertFalse(Breaks(1, 0).due(999))
     }
 }

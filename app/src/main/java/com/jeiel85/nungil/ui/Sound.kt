@@ -14,7 +14,13 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /** Soft plucked notes, a wooden knock and a singing bowl, made here instead of shipped as files. */
-class Sound(context: Context) {
+/** The sounds of the game, as the screens know them: a piece coming to rest, and the sled gliding out. (Where nothing can sound, the previews, there are ones that do nothing.) */
+interface Sounds {
+    fun tok(volume: Float = .3f)
+    fun bowl()
+}
+
+class Sound(context: Context) : Sounds {
     var on = true
     private val pool = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
@@ -36,8 +42,8 @@ class Sound(context: Context) {
 
     /** The [n]th jar filled: the notes climb the scale and turn back at the top. */
     fun place(n: Int) { val top = SCALE.size - 1; val k = n.mod(2 * top); play(notes.getOrNull(if (k > top) 2 * top - k else k), .3f) }
-    fun tok(volume: Float = .3f) = play(tok, volume)
-    fun bowl() = play(bowl, .8f)
+    override fun tok(volume: Float) = play(tok, volume)
+    override fun bowl() = play(bowl, .8f)
     fun release() = pool.release()
 
     private fun play(id: Int?, volume: Float) { if (on && id != null) pool.play(id, volume, volume, 1, 0, 1f) }
